@@ -1,0 +1,45 @@
+Simple web stack
+
+Diagram:
+
+User's computer
+      |
+      | 1. The user enters www.foobar.com in the browser.
+      v
+DNS resolver
+      |
+      | 2. DNS resolves www.foobar.com to 8.8.8.8.
+      v
+Server: 8.8.8.8
+-------------------------------------------------
+| Nginx web server                              |
+| Application server                            |
+| Application files / code base                 |
+| MySQL database                                |
+-------------------------------------------------
+
+Explanation:
+
+The user wants to access www.foobar.com. The browser asks DNS for the IP address of www.foobar.com. The DNS record returns 8.8.8.8, so the browser sends an HTTP request to the server at 8.8.8.8.
+
+A server is a physical or virtual machine that provides services to clients.
+
+The domain name foobar.com gives humans an easy name to remember instead of typing an IP address. The www part in www.foobar.com is a DNS record. In this design, www is an A record because it points to the IPv4 address 8.8.8.8.
+
+The web server is Nginx. It receives the HTTP request from the user's browser. It can serve static files directly or forward dynamic requests to the application server.
+
+The application server runs the application code. It creates dynamic responses by using the code base and by asking the database for data when needed.
+
+The code base is the set of application files used to build and run the website.
+
+The database is MySQL. It stores organized data such as users, posts, products, or settings.
+
+The server communicates with the user's computer using the TCP/IP network protocol suite. The website traffic uses HTTP on top of TCP/IP.
+
+Issues:
+
+This infrastructure has a SPOF because everything is on one server. If the server, Nginx, the application server, or MySQL fails, the whole website can go down.
+
+Maintenance causes downtime. For example, when deploying new code or restarting the web server, users may not be able to access the website.
+
+This infrastructure cannot scale well. If there is too much traffic, one server may not have enough CPU, memory, network capacity, or database capacity.

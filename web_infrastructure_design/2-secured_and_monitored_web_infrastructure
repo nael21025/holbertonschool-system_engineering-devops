@@ -1,0 +1,51 @@
+Secured and monitored web infrastructure
+
+Diagram:
+
+User's computer
+      |
+      | HTTPS request to www.foobar.com
+      v
+Firewall 1
+      |
+      v
+HAproxy load balancer
+SSL certificate for www.foobar.com
+Monitoring client
+      |
+      +----------------------------+
+      |                            |
+      v                            v
+Firewall 2                      Firewall 3
+      |                            |
+      v                            v
+Server 1                         Server 2
+-----------------------------    -----------------------------
+| Nginx web server          |    | Nginx web server          |
+| Application server        |    | Application server        |
+| Application code base     |    | Application code base     |
+| MySQL Primary database    |    | MySQL Replica database    |
+| Monitoring client         |    | Monitoring client         |
+-----------------------------    -----------------------------
+
+Explanation:
+
+This design keeps the three-server infrastructure and adds security and monitoring.
+
+Three firewalls are added to filter traffic. Firewall 1 protects the load balancer. Firewall 2 protects Server 1. Firewall 3 protects Server 2. Firewalls allow only required traffic, for example HTTPS from users to the load balancer and internal traffic from the load balancer to the servers.
+
+An SSL certificate is added for www.foobar.com so the site can be served over HTTPS. HTTPS encrypts traffic between the user's browser and the website, which protects passwords, cookies, and personal information from being read in transit.
+
+Monitoring clients are added on the load balancer and both backend servers. Monitoring is used to collect metrics and logs, detect failures, alert the team, and understand performance.
+
+The monitoring tool collects data through agents installed on the servers. These agents read system metrics such as CPU, memory, disk usage, network traffic, service status, and logs, then send the data to a monitoring platform such as Sumologic.
+
+To monitor the web server QPS, I would configure the monitoring client to collect Nginx access logs or Nginx status metrics. Then I would create a metric that counts the number of requests per second.
+
+Issues:
+
+Terminating SSL at the load balancer can be an issue because traffic between the load balancer and backend servers may be unencrypted. If the internal network is compromised, sensitive data could be exposed.
+
+Having only one MySQL server capable of accepting writes is an issue because the Primary database is still a SPOF for write operations. If the Primary fails, the application cannot write new data until failover happens.
+
+Having servers with all the same components can be a problem because web server, application server, and database workloads compete for CPU, memory, disk, and network resources on the same machines. It also makes scaling harder because each component may need different resources.

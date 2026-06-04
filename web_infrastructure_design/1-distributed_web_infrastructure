@@ -1,0 +1,50 @@
+Distributed web infrastructure
+
+Diagram:
+
+User's computer
+      |
+      | DNS: www.foobar.com -> load balancer IP
+      v
+HAproxy load balancer
+      |
+      | Round-robin traffic distribution
+      |
+      +----------------------------+
+      |                            |
+      v                            v
+Server 1                         Server 2
+-----------------------------    -----------------------------
+| Nginx web server          |    | Nginx web server          |
+| Application server        |    | Application server        |
+| Application code base     |    | Application code base     |
+| MySQL Primary database    |    | MySQL Replica database    |
+-----------------------------    -----------------------------
+
+Explanation:
+
+The user accesses www.foobar.com. DNS resolves the domain name to the IP address of the load balancer. The load balancer receives the request and sends it to one of the two web servers.
+
+The load balancer is added to distribute traffic between multiple servers. It improves availability and makes it possible to handle more traffic than one server alone.
+
+The two servers are added so the application can run on more than one machine. If one application server fails, the other server can still answer requests.
+
+Each server has Nginx, an application server, a copy of the code base, and MySQL. Nginx receives HTTP requests, the application server runs the application logic, the code base contains the application files, and MySQL stores data.
+
+The load balancer uses a round-robin algorithm. Round-robin sends the first request to Server 1, the next request to Server 2, then back to Server 1, and continues rotating through the available servers.
+
+This setup is Active-Active for the web/application layer because both servers receive traffic and work at the same time. In Active-Passive, one server handles traffic while the other waits as a backup and only takes over after a failure.
+
+The database uses a Primary-Replica cluster. The Primary database accepts writes and updates. The Replica database copies data from the Primary. Replication keeps the Replica synchronized with the Primary.
+
+For the application, the Primary node is used for write operations such as creating, updating, or deleting data. The Replica node can be used for read operations, which reduces load on the Primary.
+
+Issues:
+
+The load balancer is still a SPOF. If the only HAproxy server fails, users cannot reach the infrastructure.
+
+The Primary database is also a SPOF for writes. If it fails, the application may not be able to write data.
+
+There are security issues because there is no firewall and no HTTPS. Traffic is not encrypted and ports are not filtered.
+
+There is no monitoring. Without monitoring, it is hard to know when a server is overloaded, down, slow, or running out of resources.

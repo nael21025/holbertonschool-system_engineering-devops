@@ -1,0 +1,52 @@
+Scale up
+
+Diagram:
+
+User's computer
+      |
+      | HTTPS request to www.foobar.com
+      v
+Firewall
+      |
+      v
+HAproxy load balancer cluster
+------------------------------
+| HAproxy 1                  |
+| HAproxy 2                  |
+------------------------------
+      |
+      v
+Web server layer
+------------------------------
+| Server 1: Nginx            |
+------------------------------
+      |
+      v
+Application server layer
+------------------------------
+| Server 2: Application      |
+| Application code base      |
+------------------------------
+      |
+      v
+Database layer
+------------------------------
+| Server 3: MySQL Primary    |
+| Server 4: MySQL Replica    |
+------------------------------
+
+Explanation:
+
+One extra server is added so the infrastructure can separate components by role. Instead of running the web server, application server, and database on the same machines, each layer has its own server or group of servers.
+
+A second HAproxy load balancer is added and configured as a cluster with the first one. This removes the load balancer as a single point of failure. If one load balancer fails, the other can continue receiving traffic.
+
+The web server is separated on its own server. Nginx handles HTTP/HTTPS requests, serves static content, and forwards dynamic requests to the application server.
+
+The application server is separated on its own server. It runs the application code and business logic. This makes it easier to scale the application layer separately from the web and database layers.
+
+The database is separated on its own servers. MySQL stores the application data. The Primary database accepts writes, and the Replica database copies data from the Primary and can be used for reads or failover.
+
+Splitting components makes the infrastructure easier to scale and maintain. If the application needs more CPU, we can add application servers. If the database needs more disk or memory, we can scale the database layer. If the web layer needs to handle more connections, we can add more web servers.
+
+This design improves availability because the load balancer layer is clustered and because components are separated by responsibility.
